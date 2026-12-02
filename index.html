@@ -5,6 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <script>if("scrollRestoration"in history)history.scrollRestoration="manual";</script>
+<script>/* حماية: الصفحة تفتح من فوق وتبقى فوق لين أول لمسة، وأي قفزة كبيرة بدون لمس منك تنلغى (للجوال) */
+(()=>{try{
+  let last=0,lastIn=-1e9,booting=!location.hash;const t0=performance.now();
+  const coarse=matchMedia("(pointer:coarse)").matches;
+  ["pointerdown","pointerup","touchstart","touchmove","touchend","wheel","keydown","click","mousedown"].forEach(e=>addEventListener(e,()=>{lastIn=performance.now();booting=false},{passive:true,capture:true}));
+  const toTop=()=>{if(booting&&(scrollY>0||document.documentElement.scrollTop>0))scrollTo(0,0)};
+  ["pageshow","load","DOMContentLoaded"].forEach(e=>addEventListener(e,toTop));
+  const iv=setInterval(()=>{toTop();if(!booting||performance.now()-t0>8000){clearInterval(iv);booting=false}},100);
+  addEventListener("scroll",()=>{const y=scrollY;
+    if(booting){toTop();return}
+    if(coarse&&Math.abs(y-last)>800&&performance.now()-lastIn>1200){scrollTo(0,last);return}
+    last=y},{passive:true});
+}catch(e){}})();
+</script>
 <script>/* ما يشتغل play() لمقاطع المعرض وهي برا الشاشة (يمنع قفز الصفحة في بعض الجوالات) */
 (()=>{const o=HTMLMediaElement.prototype.play;window.__cvIn=false;HTMLMediaElement.prototype.play=function(){if(!window.__cvIn&&this.closest&&this.closest(".cv"))return Promise.resolve();return o.call(this)}})();
 </script>
