@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <script>if("scrollRestoration"in history)history.scrollRestoration="manual";</script>
+<script>/* ما يشتغل play() لمقاطع المعرض وهي برا الشاشة (يمنع قفز الصفحة في بعض الجوالات) */
+(()=>{const o=HTMLMediaElement.prototype.play;window.__cvIn=false;HTMLMediaElement.prototype.play=function(){if(!window.__cvIn&&this.closest&&this.closest(".cv"))return Promise.resolve();return o.call(this)}})();
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5' r='5' fill='%23FF5A1F'/%3E%3C/svg%3E">
 <title>موشن جرافيك لإعلانات المتاجر</title>
 <meta name="description" content="مقاطع موشن جرافيك لإعلانات المتاجر الإلكترونية: عروض، اشتراكات، وإطلاق منتجات.">
@@ -565,32 +568,35 @@ w.src=u;if(v){v.src=u;v.addEventListener("error",()=>{v.src=d;w.src=d},{once:tru
 (()=>{try{WORKS.forEach((w,i)=>{if(w.poster&&cvs[i]&&cvs[i].querySelector("video"))cvs[i].style.background="#0A0805 url(\""+w.poster+"\") center/cover no-repeat"})}catch(e){}})();
 </script>
 <script>
-/* مقاطع المعرض تشتغل طول الوقت (مو بس اللي بالمنتصف) */
+/* مقاطع المعرض (التمر والبلس) تشتغل طول الوقت وقت ظهور القسم.
+   ما نستدعي play() أبدًا وهي برا الشاشة، لأن بعض متصفحات الجوال تسحب الصفحة لمكان الفيديو. */
 (()=>{try{
-  /* مقطع التمر: إلغاء الغلاف تمامًا وإنشاء عنصر فيديو جديد يشتغل مباشرة */
+  let inView=false;
+  /* مقطع التمر: بدون غلاف، وعنصر فيديو جديد */
   (()=>{const b=cvs[0],o=b&&b.querySelector("video");if(!o)return;
     const v=document.createElement("video");
-    v.muted=true;v.defaultMuted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.preload="auto";
+    v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.preload="auto";
     v.setAttribute("muted","");v.setAttribute("playsinline","");v.setAttribute("aria-label","مقطع التمر");
     v.src=o.currentSrc||o.src||WORKS[0].src;
     v.addEventListener("error",()=>{if(WORKS[0].src&&v.src!==WORKS[0].src)v.src=WORKS[0].src},{once:true});
     v.addEventListener("loadeddata",()=>{if(v.paused&&v.currentTime<.1)v.currentTime=.6},{once:true});
     o.replaceWith(v);
-    b.style.background="#F3E9D6";           /* لون خلفية المقطع نفسه بدل البرتقالي */
-    v.play().catch(()=>{});})();
+    b.style.background="#F3E9D6";})();
   const vids=cvs.map(b=>b.querySelector("video")).filter(Boolean);
   vids.forEach(v=>{
-    v.pause=function(){};            /* الكود الأصلي كان يوقف أي مقطع مو بالمنتصف */
-    v.muted=true;v.defaultMuted=true;v.loop=true;
-    v.setAttribute("muted","");v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");v.preload="auto";
-    ["loadeddata","canplay","pause","stalled","suspend"].forEach(ev=>v.addEventListener(ev,kick));
+    const real=HTMLMediaElement.prototype.play;
+    v.pause=function(){};                                   /* الكود الأصلي كان يوقف غير المنتصف */
+    v.play=function(){return inView&&!document.hidden?real.call(v):Promise.resolve()};
+    v.muted=true;v.defaultMuted=true;v.loop=true;v.preload="auto";
+    v.setAttribute("muted","");v.setAttribute("playsinline","");
+    ["loadeddata","canplay","pause","stalled"].forEach(ev=>v.addEventListener(ev,kick));
   });
-  function kick(){if(document.hidden)return;vids.forEach(v=>{if(v.paused)v.play().catch(()=>{})})}
-  new IntersectionObserver(e=>{if(e[0].isIntersecting)kick()},{threshold:.05}).observe(document.getElementById("works"));
-  ["pointerdown","pointerup","touchstart","touchend","scroll","keydown","click"].forEach(ev=>addEventListener(ev,kick,{passive:true,capture:true}));
+  function kick(){if(!inView||document.hidden)return;vids.forEach(v=>{if(v.paused)v.play().catch(()=>{})})}
+  let iv=0;
+  new IntersectionObserver(e=>{inView=e[0].isIntersecting;window.__cvIn=inView;
+    if(inView){kick();if(!iv)iv=setInterval(kick,1500)}else if(iv){clearInterval(iv);iv=0}},{rootMargin:"0px",threshold:.05}).observe(document.getElementById("works"));
+  ["pointerup","touchend","click"].forEach(ev=>addEventListener(ev,kick,{passive:true,capture:true}));
   document.addEventListener("visibilitychange",kick);
-  setInterval(kick,1000);
-  kick();
 }catch(e){}})();
 </script>
 </body>
