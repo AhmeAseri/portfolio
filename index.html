@@ -565,17 +565,20 @@ w.src=u;if(v){v.src=u;v.addEventListener("error",()=>{v.src=d;w.src=d},{once:tru
 (()=>{try{WORKS.forEach((w,i)=>{if(w.poster&&cvs[i]&&cvs[i].querySelector("video"))cvs[i].style.background="#0A0805 url(\""+w.poster+"\") center/cover no-repeat"})}catch(e){}})();
 </script>
 <script>
-/* تشغيل مقطع المعرض فورًا: إعادة المحاولة عند جاهزية الفيديو، ظهور القسم، أول لمسة/تمرير، أو الرجوع للصفحة */
+/* مقاطع المعرض تشتغل طول الوقت (مو بس اللي بالمنتصف) */
 (()=>{try{
-  const act=()=>{const b=cvs[Math.max(0,lk)];return b&&b.querySelector("video")};
   const vids=cvs.map(b=>b.querySelector("video")).filter(Boolean);
-  vids.forEach(v=>{v.muted=true;v.defaultMuted=true;v.setAttribute("muted","");v.setAttribute("playsinline","");v.preload="auto";
-    ["loadeddata","canplay"].forEach(ev=>v.addEventListener(ev,kick))});
-  function kick(){const v=act();if(v&&v.paused&&!document.hidden)v.play().catch(()=>{})}
-  new IntersectionObserver(e=>{if(e[0].isIntersecting)kick()},{threshold:.2}).observe(document.getElementById("works"));
-  ["pointerdown","touchstart","touchend","scroll","keydown","click"].forEach(ev=>addEventListener(ev,kick,{passive:true}));
+  vids.forEach(v=>{
+    v.pause=function(){};            /* الكود الأصلي كان يوقف أي مقطع مو بالمنتصف */
+    v.muted=true;v.defaultMuted=true;v.loop=true;
+    v.setAttribute("muted","");v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");v.preload="auto";
+    ["loadeddata","canplay","pause","stalled","suspend"].forEach(ev=>v.addEventListener(ev,kick));
+  });
+  function kick(){if(document.hidden)return;vids.forEach(v=>{if(v.paused)v.play().catch(()=>{})})}
+  new IntersectionObserver(e=>{if(e[0].isIntersecting)kick()},{threshold:.05}).observe(document.getElementById("works"));
+  ["pointerdown","pointerup","touchstart","touchend","scroll","keydown","click"].forEach(ev=>addEventListener(ev,kick,{passive:true,capture:true}));
   document.addEventListener("visibilitychange",kick);
-  let n=0;const iv=setInterval(()=>{kick();const v=act();if(++n>20||(v&&!v.paused&&v.currentTime>0))clearInterval(iv)},500);
+  setInterval(kick,1000);
   kick();
 }catch(e){}})();
 </script>
