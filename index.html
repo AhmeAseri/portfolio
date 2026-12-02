@@ -564,5 +564,20 @@ w.src=u;if(v){v.src=u;v.addEventListener("error",()=>{v.src=d;w.src=d},{once:tru
 /* fix: صورة الغلاف خلف مقاطع المعرض، عشان ما يطلع لون البطاقة البرتقالي إذا تأخر أول إطار */
 (()=>{try{WORKS.forEach((w,i)=>{if(w.poster&&cvs[i]&&cvs[i].querySelector("video"))cvs[i].style.background="#0A0805 url(\""+w.poster+"\") center/cover no-repeat"})}catch(e){}})();
 </script>
+<script>
+/* تشغيل مقطع المعرض فورًا: إعادة المحاولة عند جاهزية الفيديو، ظهور القسم، أول لمسة/تمرير، أو الرجوع للصفحة */
+(()=>{try{
+  const act=()=>{const b=cvs[Math.max(0,lk)];return b&&b.querySelector("video")};
+  const vids=cvs.map(b=>b.querySelector("video")).filter(Boolean);
+  vids.forEach(v=>{v.muted=true;v.defaultMuted=true;v.setAttribute("muted","");v.setAttribute("playsinline","");v.preload="auto";
+    ["loadeddata","canplay"].forEach(ev=>v.addEventListener(ev,kick))});
+  function kick(){const v=act();if(v&&v.paused&&!document.hidden)v.play().catch(()=>{})}
+  new IntersectionObserver(e=>{if(e[0].isIntersecting)kick()},{threshold:.2}).observe(document.getElementById("works"));
+  ["pointerdown","touchstart","touchend","scroll","keydown","click"].forEach(ev=>addEventListener(ev,kick,{passive:true}));
+  document.addEventListener("visibilitychange",kick);
+  let n=0;const iv=setInterval(()=>{kick();const v=act();if(++n>20||(v&&!v.paused&&v.currentTime>0))clearInterval(iv)},500);
+  kick();
+}catch(e){}})();
+</script>
 </body>
 </html>
