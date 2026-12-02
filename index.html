@@ -560,5 +560,9 @@ if(!matchMedia("(prefers-reduced-motion:reduce)").matches)v.play().catch(()=>{})
 try{const n=atob(t),a=new Uint8Array(n.length);for(let k=0;k<n.length;k++)a[k]=n.charCodeAt(k);u=URL.createObjectURL(new Blob([a],{type:"video/mp4"}))}catch(e){}
 w.src=u;if(v){v.src=u;v.addEventListener("error",()=>{v.src=d;w.src=d},{once:true})}});lk=-1;rend()})();
 </script>
+<script>
+/* fix: صورة الغلاف خلف مقاطع المعرض، عشان ما يطلع لون البطاقة البرتقالي إذا تأخر أول إطار */
+(()=>{try{WORKS.forEach((w,i)=>{if(w.poster&&cvs[i]&&cvs[i].querySelector("video"))cvs[i].style.background="#0A0805 url(\""+w.poster+"\") center/cover no-repeat"})}catch(e){}})();
+</script>
 </body>
 </html>
