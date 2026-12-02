@@ -567,6 +567,17 @@ w.src=u;if(v){v.src=u;v.addEventListener("error",()=>{v.src=d;w.src=d},{once:tru
 <script>
 /* مقاطع المعرض تشتغل طول الوقت (مو بس اللي بالمنتصف) */
 (()=>{try{
+  /* مقطع التمر: إلغاء الغلاف تمامًا وإنشاء عنصر فيديو جديد يشتغل مباشرة */
+  (()=>{const b=cvs[0],o=b&&b.querySelector("video");if(!o)return;
+    const v=document.createElement("video");
+    v.muted=true;v.defaultMuted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.preload="auto";
+    v.setAttribute("muted","");v.setAttribute("playsinline","");v.setAttribute("aria-label","مقطع التمر");
+    v.src=o.currentSrc||o.src||WORKS[0].src;
+    v.addEventListener("error",()=>{if(WORKS[0].src&&v.src!==WORKS[0].src)v.src=WORKS[0].src},{once:true});
+    v.addEventListener("loadeddata",()=>{if(v.paused&&v.currentTime<.1)v.currentTime=.6},{once:true});
+    o.replaceWith(v);
+    b.style.background="#F3E9D6";           /* لون خلفية المقطع نفسه بدل البرتقالي */
+    v.play().catch(()=>{});})();
   const vids=cvs.map(b=>b.querySelector("video")).filter(Boolean);
   vids.forEach(v=>{
     v.pause=function(){};            /* الكود الأصلي كان يوقف أي مقطع مو بالمنتصف */
