@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<script>if("scrollRestoration"in history)history.scrollRestoration="manual";</script>
+<script>
+if("scrollRestoration"in history)history.scrollRestoration="manual";
+if(location.hash)history.replaceState(null,"",location.pathname+location.search);
+let usr=0;["touchstart","wheel","keydown","pointerdown"].forEach(e=>addEventListener(e,()=>usr=1,{passive:true,once:true}));
+const top0=()=>{if(!usr)scrollTo(0,0)};
+top0();addEventListener("DOMContentLoaded",top0);addEventListener("load",()=>{top0();setTimeout(top0,200)});
+addEventListener("pageshow",e=>{if(e.persisted){usr=0;scrollTo(0,0)}});
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5' r='5' fill='%23FF5A1F'/%3E%3C/svg%3E">
 <title>موشن جرافيك لإعلانات المتاجر</title>
 <meta name="description" content="مقاطع موشن جرافيك لإعلانات المتاجر الإلكترونية: عروض، اشتراكات، وإطلاق منتجات.">
